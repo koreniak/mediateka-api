@@ -26,7 +26,7 @@ Helpers:
 Schemas:
 
 - `src/auth/auth.schema.ts`: `registerSchema`, `loginSchema`. Email is lowercased.
-- `src/media/media.schema.ts`: `mediaTypeSchema`, `mediaStatusSchema`, `ratingSchema`, `createMediaSchema`, `updateMediaSchema`, `listMediaQuerySchema`, `mediaIdParamsSchema`.
+- `src/media/media.schema.ts`: `mediaTypeSchema`, `mediaStatusSchema`, `ratingSchema`, `createMediaSchema`, `updateMediaSchema`, `listMediaQuerySchema`, `mediaIdParamsSchema`, `mediaSortFieldSchema`, `sortOrderSchema`.
 - Derive request types with `z.infer` from these schemas.
 
 ## Conventions

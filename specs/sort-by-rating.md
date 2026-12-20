@@ -10,9 +10,11 @@ Done when every item below holds.
 
 ### Sort request
 
-- `GET /media` accepts a sort field and a sort direction. The only allowed sort field is rating. The request names the field, so more sort fields can be added later without a new kind of request.
-- The direction is either highest rating first (5 to 1) or lowest rating first (1 to 5).
-- A sort by rating without a direction is highest rating first.
+- `GET /media` accepts a sort field `sort` and a sort direction `order`. The only allowed sort field is `rating`. The request names the field, so more sort fields can be added later without a new kind of request.
+- `order=desc` is highest rating first (5 to 1). `order=asc` is lowest rating first (1 to 5).
+- `sort=rating` without `order` is highest rating first.
+- Values are case-sensitive: `sort=Rating` and `order=DESC` are unknown values.
+- The list response keeps its current shape. It does not report the sort it applied.
 - A request without a sort field returns the list in the current order: newest first.
 
 ### Order
@@ -28,13 +30,14 @@ Done when every item below holds.
 
 ### Errors
 
-- An unknown sort field gives `400`, with the error on the sort field.
-- An unknown direction gives `400`, with the error on the direction.
-- A direction without a sort field gives `400`, with the error on the direction.
+- An unknown sort field gives `400`, with the error on `sort`.
+- An unknown direction gives `400`, with the error on `order`.
+- `order` without `sort` gives `400`, with the error on `order`.
 - Unknown query parameters are ignored, as now.
 
 ### Docs
 
+- `PRD.md` lists the sort by rating under Features. The default order stays newest first.
 - `docs/openapi.yaml` describes the sort field, the direction, their allowed values, the default direction, the place of items without a rating and the new `400` cases.
 
 ## Edge cases
@@ -56,7 +59,4 @@ Done when every item below holds.
 
 ## Open questions
 
-1. What are the names and values of the query parameters for the sort field and the direction? Proposal: `sort=rating`, `order=desc|asc`.
-2. Does the list response stay the same, or does it also report the sort it applied? Proposal: it stays the same.
-3. Are the sort field and direction values case-sensitive, so `sort=Rating` gives `400`? Proposal: yes, the same as `status` now.
-4. `PRD.md` says the list is "newest first" and "There are no other features". Does `PRD.md` get the sort by rating as a feature in this task? Proposal: yes.
+None.
