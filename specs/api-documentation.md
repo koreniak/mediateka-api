@@ -10,8 +10,9 @@ Done when every item below holds.
 
 ### The page and the file
 
-- `GET /docs` opens a Swagger UI page that shows the description.
+- `GET /docs` opens a Swagger UI page that shows the description. The server redirects `/docs` to `/docs/` with `301`, because the page loads its own CSS and JS by relative paths.
 - `GET /docs/openapi.yaml` returns the description itself.
+- Under `/docs` the server serves only the page, `openapi.yaml` and the files the page loads. Any other path or method under `/docs` gives `404` with `{ message: "Route not found" }`, the same as any unknown route.
 - Both work without a session.
 - Both work for every `NODE_ENV`.
 - `README.md` has a section that gives the address `http://localhost:3000/docs`.
