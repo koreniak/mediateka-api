@@ -12,7 +12,7 @@ Each user account belongs to one person. A user sees and changes only their own 
 
 - Account: register, log in, log out, get the current user. Sessions are kept in an HTTP-only cookie.
 - Media items: create, read one, list, update, delete.
-- List: filter by status, paginate with `page` and `perPage`, newest first. On request, sort by rating, highest or lowest first; items without a rating come last.
+- List: filter by status and by one or more types, paginate with `page` and `perPage`, newest first. On request, sort by rating, highest or lowest first; items without a rating come last.
 
 There are no other features.
 

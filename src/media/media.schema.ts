@@ -31,9 +31,21 @@ export const updateMediaSchema = z
 export const mediaSortFieldSchema = z.enum(["rating"]);
 export const sortOrderSchema = z.enum(["asc", "desc"]);
 
+// One `?type=book` arrives as a string, a repeated `type` as an array.
+const typeFilterSchema = z
+  .preprocess(
+    (value) => (typeof value === "string" ? [value] : value),
+    z.array(mediaTypeSchema),
+  )
+  // Each type once, in the order of the enum.
+  .transform((types) =>
+    mediaTypeSchema.options.filter((type) => types.includes(type)),
+  );
+
 export const listMediaQuerySchema = z
   .object({
     status: mediaStatusSchema.optional(),
+    type: typeFilterSchema.optional(),
     sort: mediaSortFieldSchema.optional(),
     order: sortOrderSchema.optional(),
     page: z.coerce.number().int().min(1).default(1),
@@ -50,6 +62,7 @@ export const mediaIdParamsSchema = z.object({
   id: z.coerce.number().int().min(1).max(2147483647),
 });
 
+export type MediaTypeValue = z.infer<typeof mediaTypeSchema>;
 export type MediaStatusValue = z.infer<typeof mediaStatusSchema>;
 export type MediaSortField = z.infer<typeof mediaSortFieldSchema>;
 export type SortOrder = z.infer<typeof sortOrderSchema>;

@@ -165,8 +165,9 @@ paths:
       tags: [media]
       summary: List the user's media items
       description: |
-        Returns one page of the current user's items. Filter by `status`;
-        paginate with `page` and `perPage`.
+        Returns one page of the current user's items. Filter by `status` and
+        by one or more `type` values; paginate with `page` and `perPage`. An
+        item is in the list only when it matches both filters.
 
         Without `sort`, the list is newest first (by `createdAt`, then by
         `id`). With `sort=rating`, the list is ordered by rating in the
@@ -175,8 +176,10 @@ paths:
         items without a rating, are newest first.
 
         The server filters first, then sorts, then cuts the page:
-        `totalItems` and `totalPages` do not depend on the sort. `order`
-        without `sort` gives `400`. Unknown query parameters are ignored.
+        `totalItems` and `totalPages` count only the filtered items and do not
+        depend on the sort. A filter that matches no item gives `200` with an
+        empty `items`. `order` without `sort` gives `400`. Unknown query
+        parameters are ignored.
       operationId: listMedia
       security:
         - session: []
@@ -187,6 +190,21 @@ paths:
           description: Return only the items with this status.
           schema:
             $ref: "#/components/schemas/MediaStatus"
+        - name: type
+          in: query
+          required: false
+          description: |
+            Return only the items of any of these types. Repeat the parameter
+            to name several types: `?type=book&type=movie`. A repeated type
+            counts once; there is no limit on repeats. Values are
+            case-sensitive. An unknown or empty value fails the whole request
+            with `400` on `type`. Without it, the list has all types.
+          style: form
+          explode: true
+          schema:
+            type: array
+            items:
+              $ref: "#/components/schemas/MediaType"
         - name: sort
           in: query
           required: false
@@ -240,6 +258,7 @@ paths:
                     completedAt: "2026-11-02T18:30:00.000Z"
                     createdAt: "2026-10-20T09:15:00.000Z"
                     updatedAt: "2026-11-02T18:30:00.000Z"
+                types: [book]
                 page: 1
                 perPage: 20
                 totalItems: 1
@@ -263,6 +282,15 @@ paths:
                     message: "order: order requires sort"
                     errors:
                       order: ["order requires sort"]
+                unknownType:
+                  summary: An unknown type
+                  value:
+                    message: 'type.0: Invalid option: expected one of "book"|"movie"|"series"|"game"'
+                    errors:
+                      type:
+                        [
+                          'Invalid option: expected one of "book"|"movie"|"series"|"game"',
+                        ]
         "401":
           $ref: "#/components/responses/Unauthorized"
         "500":
@@ -549,13 +577,21 @@ components:
           format: date-time
     MediaPage:
       type: object
-      required: [items, page, perPage, totalItems, totalPages]
+      required: [items, types, page, perPage, totalItems, totalPages]
       properties:
         items:
           type: array
           description: Newest first.
           items:
             $ref: "#/components/schemas/MediaItem"
+        types:
+          type: [array, "null"]
+          description: |
+            The type filter applied: each named type once, in the order
+            `book`, `movie`, `series`, `game`. `null` when the request has no
+            `type`.
+          items:
+            $ref: "#/components/schemas/MediaType"
         page:
           type: integer
         perPage:
