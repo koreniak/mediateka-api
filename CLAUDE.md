@@ -47,3 +47,4 @@ Schemas:
 ## Docs
 
 - `PRD.md`: what the product does and its business rules. Read it before you change how an endpoint, a validation rule or the completion rule behaves, and when a task touches one of its open questions.
+- `ROADMAP.md`: planned tasks in priority order. Read it when you pick the next task or when a change touches a planned feature.
